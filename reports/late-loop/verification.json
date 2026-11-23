@@ -1,0 +1,30 @@
+{
+  "boundary": {
+    "first_factor_frame": 468,
+    "prior_pose_sha256": "4028f325426a3d4bb78b3c9eec702c54d0b1a51cba760585bd8a8b23ff0a1c85",
+    "points": 233179,
+    "torch_rng_sha256": "e1a3f8c919ee67f81d846d571f48169c88785762cf6498245008dea50faf9dc0",
+    "seed": 42
+  },
+  "primary_factors_sha256": "920e40c7a42b9a17395bc2ccab481a4eb9e30eba67f25128dd3ad388c06a44c6",
+  "upstream": {
+    "lingbot-map": "b9dd1b1de535e6d36e777fb42b8433c781bfd783",
+    "PIN_SLAM": "e2b7fbf328e5fac1d638e217d70a69cbe9f30a52"
+  },
+  "event_inputs": {
+    "c273_b239_a015": "ddeed89fadbd02c1ebb082de7d965ef5eba15f8aa257fef481090f2490ceccc2",
+    "c281_b236_a018": "77d7566f129708d1bf4c70390094f22cb65cfff2b41881aad7d80593e55ae0be",
+    "c287_b217_a027": "ddb863fb1ed5e2d3544e74b1c03fbf58101c1575823827d3319a01fae3c31e9b",
+    "c294_b215_a030": "55ef2d7793cd063f8aada1c4edd17a2b25f568d3b6725b043d48c6839d157198",
+    "c302_b217_a036": "6a23f1c1f44f3ba97de986031648daf46a0b7ab51cd14531756dbeb3bdf8b43b"
+  },
+  "saved_pin_graph_sha256": "8a1bd77c668e22f72300860de9e49af7ae84a21d2f19a9c902a4ed21d0bc58e0",
+  "common_trajectories": {
+    "repeat": "4fb8466a8ca4196cdd80079ab66f449ea0557a1119494a2f24ba35400b50bfa5",
+    "token": "1bee32f11374948b0c9515a681cd18e7493df5d7637b5cda924a5be76ff0226c",
+    "head": "ad2d7c5873c8020f12118456155974f277aa1d3a260c6fb7afc2b2f829f79fba",
+    "frozen": "63cf9b342ac47b3b202571beed3c14bcff8a92ac22b3ed79421c213e815e2f02",
+    "shared8": "b23bccd5e0501efc5ca0699e6f55307d60d37b085479d98be7846d384f86c472",
+    "frozen_repeat": "63cf9b342ac47b3b202571beed3c14bcff8a92ac22b3ed79421c213e815e2f02"
+  }
+}

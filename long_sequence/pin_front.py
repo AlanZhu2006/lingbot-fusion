@@ -23,10 +23,25 @@ p.add_argument("root", type=Path)
 p.add_argument("--uniform", action="store_true")
 p.add_argument(
     "--feedback",
-    choices=["shared", "token", "cell8", "explicit", "selective", "repeat"],
+    choices=[
+        "shared",
+        "token",
+        "cell8",
+        "explicit",
+        "selective",
+        "repeat",
+        "head",
+        "frozen",
+        "shared8",
+    ],
 )
 p.add_argument("--variant", choices=["full", "sparse"], default="full")
 p.add_argument("--seed", type=int, default=42)
+p.add_argument(
+    "--branch-at-loop",
+    action="store_true",
+    help="Fork identical CPU tracking states for paired visual constraints",
+)
 a = p.parse_args()
 root = a.root.resolve()
 name = "pin-uniform" if a.uniform else "pin-fast"
@@ -34,6 +49,11 @@ if a.feedback:
     name = f"closed-{a.variant}-{a.feedback}"
 if a.seed != 42:
     name += f"-seed{a.seed}"
+if a.branch_at_loop:
+    assert a.feedback == "repeat" and a.seed == 42
+    name = "common-state"
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
 out = root / name
 out.mkdir(exist_ok=True)
 raw = np.loadtxt(root / "fast/poses.txt")
@@ -127,7 +147,7 @@ def export(self):
     pg = graph[0]
     self.poses_ts = times
     np.savez_compressed(
-        out / "trajectory.npz",
+        (adapter.output if a.branch_at_loop else out) / "trajectory.npz",
         time=times,
         lio=est,
         odom=self.odom_poses[:n],
@@ -137,14 +157,21 @@ def export(self):
         loop_trans=np.asarray(pg.loop_trans).reshape(-1, 4, 4),
         sigmas=pg.const_cov,
     )
-    return write(self)
+    if not a.branch_at_loop:
+        return write(self)
 
 
 SLAMDataset.write_results = export
 sys.argv = [str(base / "third_party/PIN_SLAM/pin_slam.py"), str(out / "config.yaml")]
 sys.argv.extend(["--seed", str(a.seed)])
 if a.feedback:
-    adapter = Feedback(root, a.feedback, a.variant, times, est)
+    if a.branch_at_loop:
+        sys.path.insert(0, str(base / "late_loop"))
+        from common_state import CommonState
+
+        adapter = CommonState(root, times, est, out)
+    else:
+        adapter = Feedback(root, a.feedback, a.variant, times, est)
     source_path = Path(pin_slam.__file__)
     code = source_path.read_text()
     marker = "        T4 = get_time()"
@@ -154,6 +181,10 @@ if a.feedback:
         "        apply_visual(frame_id, pgm, dataset, neural_points, mapper, config)\n"
         + marker,
     )
+    if a.branch_at_loop:
+        end = "    pose_eval_results = dataset.write_results()"
+        assert code.count(end) == 1
+        code = code.replace(end, end + "\n    return")
     namespace = dict(
         __name__="pin_slam_feedback",
         __file__=str(source_path),
@@ -161,6 +192,9 @@ if a.feedback:
     )
     exec(compile(code, str(source_path), "exec"), namespace)
     namespace["app"](standalone_mode=False)
-    (out / "deliveries.json").write_text(json.dumps(adapter.log, indent=2))
+    if a.branch_at_loop:
+        adapter.finish()
+    else:
+        (out / "deliveries.json").write_text(json.dumps(adapter.log, indent=2))
 else:
     pin_slam.app()

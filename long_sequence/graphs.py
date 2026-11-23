@@ -16,9 +16,18 @@ p.add_argument("--backbone", choices=["pin", "lio"], default="pin")
 p.add_argument("--no-pin-loops", action="store_true")
 p.add_argument("--dense-pin", action="store_true")
 p.add_argument("--laser-check", action="store_true")
+p.add_argument(
+    "--visual-root", type=Path, help="Timestamped external factors and camera frames"
+)
+p.add_argument(
+    "--arms",
+    nargs="+",
+    help="Named paired arms in visual.json; pin_graph adds no external factors",
+)
+p.add_argument("--output", type=Path)
 args = p.parse_args()
 root = args.root
-src = root if args.variant == "full" else root / args.variant
+src = args.visual_root or (root if args.variant == "full" else root / args.variant)
 data = np.load(
     root
     / (
@@ -144,7 +153,7 @@ arms = (
     if args.laser_check
     else ["pin_graph", "explicit", "shared", "cell8", "token", "selective"]
 )
-for arm in arms:
+for arm in args.arms or arms:
     arrays[arm + "_online"], arrays[arm] = trajectories(arm)
 file = "graphs.npz" if args.sigma_mult == 1 else f"graphs_sigma{args.sigma_mult:g}.npz"
 if args.backbone == "lio":
@@ -157,4 +166,4 @@ if args.laser_check:
         if args.no_pin_loops
         else f"laser_{args.backbone}.npz"
     )
-np.savez_compressed(src / file, **arrays)
+np.savez_compressed(args.output or (src / file), **arrays)

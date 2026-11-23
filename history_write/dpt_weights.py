@@ -16,10 +16,9 @@ def snapshot(head):
     return {k: v.detach().clone() for k, v in head.state_dict().items()}
 
 
-def run(model, initial, root, event, out):
+def adapt_head(model, initial, b, measure):
+    """Select DPT weights using only training and held-out observations at B."""
     head = model.depth_head
-    head.load_state_dict(initial)
-    _, frames, _, _, scale, _, _, b, _, measure = prepare_event(model, root, event)
     head.requires_grad_(True)
     opt = torch.optim.Adam(head.parameters(), lr=1e-5)
     best, best_loss, chosen, trace = initial, float("inf"), 0, []
@@ -43,6 +42,14 @@ def run(model, initial, root, event, out):
     head.requires_grad_(False)
     opt.zero_grad(set_to_none=True)
     head.load_state_dict(initial)
+    return best, chosen, trace
+
+
+def run(model, initial, root, event, out):
+    head = model.depth_head
+    head.load_state_dict(initial)
+    _, frames, _, _, scale, _, _, b, _, measure = prepare_event(model, root, event)
+    best, chosen, trace = adapt_head(model, initial, b, measure)
     c = frames[:, 5:6]
     replay, z0 = forward(model, c, True)
     with torch.no_grad():

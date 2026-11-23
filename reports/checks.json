@@ -1,0 +1,32 @@
+{
+  "oracle": {
+    "native_dev_rates": {
+      "lidar": 0.2,
+      "flow": 0.2,
+      "teacher": 0.2
+    },
+    "max_event_median_zero_replay_relative_error": 0.00018425172311253846
+  },
+  "estimated": {
+    "native_dev_rates": {
+      "lidar": 0.2,
+      "flow": 0.2,
+      "teacher": 0.2
+    },
+    "max_event_median_zero_replay_relative_error": 0.00018425172311253846
+  },
+  "student_parameters": 1416,
+  "estimated_c_translation_median_m": 0.17921991893715283,
+  "gicp_accepted": 77,
+  "gicp_total": 78,
+  "triangulated": {
+    "flow": {
+      "total": 2241,
+      "median_per_event": 82.0
+    },
+    "teacher": {
+      "total": 3163,
+      "median_per_event": 118.0
+    }
+  }
+}

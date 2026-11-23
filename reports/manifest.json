@@ -1,0 +1,17 @@
+{
+  "reports/RESULTS.md": "b94f9ce2266cfad00b9bc4b80291480d6e42461a948da0a51d2a6265097545ee",
+  "reports/checks.json": "896887bb547e63a331df5ba1101179068cb5081b8bcd73d9206f96bbff8c84ef",
+  "reports/estimated.json": "babb4d8ad12a15316667fe0de50d81aeecdcef799f64fb65ff02843972f7622b",
+  "reports/exploratory.json": "c9d35b1a9f75205844b8fb5fb0db133de7197f4d10368e8b68766bfcb4cd4909",
+  "reports/latency.json": "21853c3d9f5c4b303b3739643567eeb5140aad4eb3b4fc9978bcbf77be34c269",
+  "reports/leakage.json": "f2a1210626ef2b4f8817ca8fad72596f89745b3de78cd05559b5b53ead96b69e",
+  "reports/loop.json": "8064d0c250a612ea83e324ae03f36cf602a8bc5047c1acd592c33097a067e750",
+  "reports/native-causal-check.json": "e77e2855501cbb709bd5f103036a462c6b2330cae24ec47df62e30a0f07e2c90",
+  "reports/oracle.json": "71c11ca0d4f8d98c675c6fd018260a3efb1d49c4476c6c5529337b33815020a1",
+  "reports/oxford-calibration.json": "4f9a4ec076bcaab4e7c3956ac18ea66de3321cb7734e88a40b74a46ae3eb04a9",
+  "reports/oxford.json": "6b4713dc2c7b955c12a27952f828d5e1f0e1dd6690e8dc053a887c3824eddc3b",
+  "reports/paired-buildings.png": "f95a0e2ae5314d545faf3b36cd43715c4ef82fa024624f1e919bbc160390835b",
+  "reports/solver.json": "83ed5ebb006a25722f5510e128605b139f869bbfce24ced27b56cd250f4de06d",
+  "reports/support.json": "68bef8991b168a94d6fee1c84e7ec010bc13ee3a21f8b6de16800d89ae7750cf",
+  "reports/weight-sha256.txt": "c9766dc315f1f8cc24d8196ef5ed707cbbc6055f5700d8a3c4771b33baa81c31"
+}

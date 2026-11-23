@@ -1,0 +1,331 @@
+{
+  "scene_split": {
+    "VFuaQ6m2Qom.glb": "dev",
+    "YFuZgdQ5vWj.glb": "dev",
+    "bzCsHPLDztK.basis.glb": "hmtest",
+    "fsQtJ8t3nTf.basis.glb": "hmtest",
+    "uSKXQ5fFg6u.basis.glb": "hmtest",
+    "29hnd4uzFmX.glb": "test",
+    "WYY7iVyf5p8.glb": "test",
+    "YVUC4YcDtcY.glb": "test",
+    "759xd9YjKW5.glb": "train",
+    "8194nk5LbLH.glb": "train",
+    "8WUmhLawc2A.glb": "train",
+    "D7N2EKCX4Sj.glb": "train",
+    "Pm6F8kyY3z2.glb": "train"
+  },
+  "events": [
+    {
+      "event": "dev_VFuaQ6m2Qom_31060",
+      "scene": "VFuaQ6m2Qom.glb",
+      "split": "dev",
+      "beam_pixel_error_m": [
+        0.01628589630126953,
+        0.11155104637146028,
+        0.7213274240493779
+      ],
+      "comparison_samples": 9189,
+      "away_displacement_m": 9.935303309570717
+    },
+    {
+      "event": "dev_VFuaQ6m2Qom_31061",
+      "scene": "VFuaQ6m2Qom.glb",
+      "split": "dev",
+      "beam_pixel_error_m": [
+        0.01684713363647461,
+        0.27753305435180664,
+        2.329281806945801
+      ],
+      "comparison_samples": 6571,
+      "away_displacement_m": 10.235866075498596
+    },
+    {
+      "event": "dev_YFuZgdQ5vWj_31050",
+      "scene": "YFuZgdQ5vWj.glb",
+      "split": "dev",
+      "beam_pixel_error_m": [
+        0.008005976676940918,
+        0.08419466018676758,
+        0.5654046535491943
+      ],
+      "comparison_samples": 12631,
+      "away_displacement_m": 5.169887889160294
+    },
+    {
+      "event": "dev_YFuZgdQ5vWj_31051",
+      "scene": "YFuZgdQ5vWj.glb",
+      "split": "dev",
+      "beam_pixel_error_m": [
+        0.009562253952026367,
+        0.05010566711425782,
+        0.13599443435669012
+      ],
+      "comparison_samples": 11839,
+      "away_displacement_m": 6.015201950359355
+    },
+    {
+      "event": "hmtest_bzCsHPLDztK_31120",
+      "scene": "bzCsHPLDztK.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.006669044494628906,
+        0.019506978988647457,
+        0.028075331449508648
+      ],
+      "comparison_samples": 6419,
+      "away_displacement_m": 3.6284930302804885
+    },
+    {
+      "event": "hmtest_bzCsHPLDztK_31121",
+      "scene": "bzCsHPLDztK.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.008100271224975586,
+        0.030098485946655276,
+        0.07902028560638417
+      ],
+      "comparison_samples": 12455,
+      "away_displacement_m": 3.183886823922368
+    },
+    {
+      "event": "hmtest_fsQtJ8t3nTf_31100",
+      "scene": "fsQtJ8t3nTf.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.007825136184692383,
+        0.023936128616333017,
+        0.043468129634857126
+      ],
+      "comparison_samples": 12710,
+      "away_displacement_m": 4.690441848678475
+    },
+    {
+      "event": "hmtest_fsQtJ8t3nTf_31101",
+      "scene": "fsQtJ8t3nTf.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.010468721389770508,
+        0.11727552413940459,
+        1.1002519845962524
+      ],
+      "comparison_samples": 12753,
+      "away_displacement_m": 5.975642642508828
+    },
+    {
+      "event": "hmtest_uSKXQ5fFg6u_31110",
+      "scene": "uSKXQ5fFg6u.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.009624958038330078,
+        0.04745383262634282,
+        0.14564461708068846
+      ],
+      "comparison_samples": 12693,
+      "away_displacement_m": 7.564407959811269
+    },
+    {
+      "event": "hmtest_uSKXQ5fFg6u_31111",
+      "scene": "uSKXQ5fFg6u.basis.glb",
+      "split": "hmtest",
+      "beam_pixel_error_m": [
+        0.007674694061279297,
+        0.02681589126586914,
+        0.04862809181213379
+      ],
+      "comparison_samples": 12771,
+      "away_displacement_m": 5.543460983281504
+    },
+    {
+      "event": "test_29hnd4uzFmX_31070",
+      "scene": "29hnd4uzFmX.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.007639288902282715,
+        0.021033191680908205,
+        0.028748023509979237
+      ],
+      "comparison_samples": 12738,
+      "away_displacement_m": 4.681650455112538
+    },
+    {
+      "event": "test_29hnd4uzFmX_31071",
+      "scene": "29hnd4uzFmX.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.007568299770355225,
+        0.02294313907623291,
+        0.037747979164123535
+      ],
+      "comparison_samples": 12786,
+      "away_displacement_m": 7.839782495249043
+    },
+    {
+      "event": "test_WYY7iVyf5p8_31080",
+      "scene": "WYY7iVyf5p8.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.011386871337890625,
+        0.06737565994262695,
+        2.0015709400177
+      ],
+      "comparison_samples": 13081,
+      "away_displacement_m": 4.613103904721957
+    },
+    {
+      "event": "test_WYY7iVyf5p8_31081",
+      "scene": "WYY7iVyf5p8.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.012254595756530762,
+        0.06418929100036623,
+        0.14658269882202085
+      ],
+      "comparison_samples": 12690,
+      "away_displacement_m": 4.416435150998644
+    },
+    {
+      "event": "test_YVUC4YcDtcY_31090",
+      "scene": "YVUC4YcDtcY.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.0093039870262146,
+        0.06777582168579115,
+        0.20099041461944564
+      ],
+      "comparison_samples": 12160,
+      "away_displacement_m": 6.594266769043361
+    },
+    {
+      "event": "test_YVUC4YcDtcY_31091",
+      "scene": "YVUC4YcDtcY.glb",
+      "split": "test",
+      "beam_pixel_error_m": [
+        0.01567554473876953,
+        0.25442070960998436,
+        3.8802120685577277
+      ],
+      "comparison_samples": 12082,
+      "away_displacement_m": 9.880433839761519
+    },
+    {
+      "event": "train_759xd9YjKW5_31030",
+      "scene": "759xd9YjKW5.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.0101470947265625,
+        0.0426483154296875,
+        0.21698236465454102
+      ],
+      "comparison_samples": 11916,
+      "away_displacement_m": 4.910942353314709
+    },
+    {
+      "event": "train_759xd9YjKW5_31031",
+      "scene": "759xd9YjKW5.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.009636104106903076,
+        0.0669352293014527,
+        0.2703428506851191
+      ],
+      "comparison_samples": 13058,
+      "away_displacement_m": 3.3871926941699675
+    },
+    {
+      "event": "train_8194nk5LbLH_31020",
+      "scene": "8194nk5LbLH.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.01195669174194336,
+        0.0525946855545044,
+        0.09474333524703968
+      ],
+      "comparison_samples": 12108,
+      "away_displacement_m": 5.347480983096675
+    },
+    {
+      "event": "train_8194nk5LbLH_31021",
+      "scene": "8194nk5LbLH.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.014542102813720703,
+        0.10928440093994131,
+        1.3474746108054927
+      ],
+      "comparison_samples": 12422,
+      "away_displacement_m": 6.8068845311771
+    },
+    {
+      "event": "train_8WUmhLawc2A_31040",
+      "scene": "8WUmhLawc2A.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.007016241550445557,
+        0.02068066596984864,
+        0.038984465599060034
+      ],
+      "comparison_samples": 12814,
+      "away_displacement_m": 4.131854265817508
+    },
+    {
+      "event": "train_8WUmhLawc2A_31041",
+      "scene": "8WUmhLawc2A.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.00881052017211914,
+        0.03661174774169921,
+        0.07790117263793932
+      ],
+      "comparison_samples": 11497,
+      "away_displacement_m": 8.931165952249787
+    },
+    {
+      "event": "train_D7N2EKCX4Sj_31010",
+      "scene": "D7N2EKCX4Sj.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.019666314125061035,
+        0.28341698646545427,
+        1.9920389890670618
+      ],
+      "comparison_samples": 3948,
+      "away_displacement_m": 2.9461354730195213
+    },
+    {
+      "event": "train_D7N2EKCX4Sj_31011",
+      "scene": "D7N2EKCX4Sj.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.016797542572021484,
+        0.8934365272521979,
+        2.3328648090362556
+      ],
+      "comparison_samples": 5000,
+      "away_displacement_m": 7.594062362383473
+    },
+    {
+      "event": "train_Pm6F8kyY3z2_31000",
+      "scene": "Pm6F8kyY3z2.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.014409065246582031,
+        0.09404382705688488,
+        0.23760521411895727
+      ],
+      "comparison_samples": 12794,
+      "away_displacement_m": 7.019625747205603
+    },
+    {
+      "event": "train_Pm6F8kyY3z2_31001",
+      "scene": "Pm6F8kyY3z2.glb",
+      "split": "train",
+      "beam_pixel_error_m": [
+        0.013534307479858398,
+        0.09450554847717285,
+        1.2425898313522339
+      ],
+      "comparison_samples": 12746,
+      "away_displacement_m": 6.075090767602092
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "reference_max_abs": 2.7755575615628914e-17,
+  "hierarchical_joint_solve_max_abs": 2.7755575615628914e-17,
+  "reorder_max_abs": 6.938893903907228e-18,
+  "ridge_gradient_abs": 5.401445762019674e-10,
+  "empty_cell_and_sentinel_zero": true,
+  "global_rigid_transform_preserves_addresses": true
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "event": "oxford_ObservatoryQuarter_0",
+    "reference_pixels": 9189,
+    "median_abs_m": 0.0020410840701812205,
+    "p90_abs_m": 0.003618791320264414
+  },
+  {
+    "event": "oxford_ObservatoryQuarter_1",
+    "reference_pixels": 7252,
+    "median_abs_m": 0.002107728542639631,
+    "p90_abs_m": 0.0036313944837250032
+  }
+]

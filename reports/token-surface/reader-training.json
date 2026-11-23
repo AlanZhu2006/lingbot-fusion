@@ -1,0 +1,96 @@
+{
+  "parameters": 133,
+  "selected_epoch": 44,
+  "validation_objective": 0.14466859819367528,
+  "buildings": {
+    "train": [
+      "759xd9YjKW5.glb",
+      "8194nk5LbLH.glb",
+      "8WUmhLawc2A.glb",
+      "D7N2EKCX4Sj.glb",
+      "Pm6F8kyY3z2.glb"
+    ],
+    "dev": [
+      "VFuaQ6m2Qom.glb",
+      "YFuZgdQ5vWj.glb"
+    ],
+    "test": [
+      "29hnd4uzFmX.glb",
+      "WYY7iVyf5p8.glb",
+      "YVUC4YcDtcY.glb"
+    ],
+    "hmtest": [
+      "bzCsHPLDztK.basis.glb",
+      "fsQtJ8t3nTf.basis.glb",
+      "uSKXQ5fFg6u.basis.glb"
+    ]
+  },
+  "examples": {
+    "train": 20,
+    "dev": 8,
+    "test": 12,
+    "hmtest": 12
+  },
+  "metrics": {
+    "train": {
+      "base": [
+        0.41834475807845595,
+        0.022443967685103417
+      ],
+      "uniform": [
+        0.3962852913886309,
+        0.022637916589155795
+      ],
+      "trained": [
+        0.37047435268759726,
+        0.021082243556156753
+      ]
+    },
+    "dev": {
+      "base": [
+        0.9143815170973539,
+        0.021732796682044864
+      ],
+      "uniform": [
+        0.9147136975079775,
+        0.022957427776418626
+      ],
+      "trained": [
+        0.8998135328292847,
+        0.022626281017437577
+      ]
+    },
+    "test": {
+      "base": [
+        0.3857280109077692,
+        0.018409512238577008
+      ],
+      "uniform": [
+        0.3757376453528802,
+        0.01939432827445368
+      ],
+      "trained": [
+        0.36042816936969757,
+        0.019828066734286647
+      ]
+    },
+    "hmtest": {
+      "base": [
+        0.28241547010838985,
+        0.030051439069211483
+      ],
+      "uniform": [
+        0.2664563364038865,
+        0.026742288881602388
+      ],
+      "trained": [
+        0.25970194845770794,
+        0.02652407604424904
+      ]
+    }
+  },
+  "metrics_order": [
+    "depth_MAE_m_on_overlap",
+    "one_step_pose_m_plus_rad"
+  ]
+}

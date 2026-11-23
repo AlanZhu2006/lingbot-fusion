@@ -106,7 +106,7 @@ def keypoints_for_pose(a, b):
     return tuple(np.array(pairs).transpose(1, 0, 2))
 
 
-def build(event, prior, anchors, flow, teacher, out, stride=6):
+def build(event, prior, anchors, flow, teacher, out, stride=6, loop_uv=None):
     obs = np.load(event / "observations.npz")
     rgbs = obs["rgb"]
     K = obs["K"]
@@ -212,6 +212,11 @@ def build(event, prior, anchors, flow, teacher, out, stride=6):
     src, dst = keypoints_for_pose(rgbs[4], rgbs[5])
     pack("pose", 4, src)
     data["pose_query_uv"] = dst.astype("f4")
+    if loop_uv is not None:
+        pack("loop", 5, loop_uv)
+        np.savez_compressed(out / "input.npz", **data)
+        (out / "event.json").write_text((event / "event.json").read_text())
+        return
     # Deployment inputs end here. Ground truth is serialized into a different file.
     np.savez_compressed(out / "input.npz", **data)
     with np.load(event / "reference.npz") as target:

@@ -1,0 +1,67 @@
+{
+  "sequence": "2024-03-13-observatory-quarter-01",
+  "dataset_revision": "03f4382308333aa70c3253f12acd3fbf0c7c4a15",
+  "revisions": {
+    "FAST_LIO": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+    "ikd_Tree": "e2e3f4e9d3b95a9e66b1ba83dc98d4a05ed8a3c4",
+    "PIN_SLAM": "e2b7fbf328e5fac1d638e217d70a69cbe9f30a52",
+    "lingbot_map": "b9dd1b1de535e6d36e777fb42b8433c781bfd783"
+  },
+  "primary": "Rigid-aligned translation ATE RMSE, shared versus token on full support, with identical event/edge admissions.",
+  "secondary": [
+    "50 m relative pose RMSE",
+    "10 m relative pose RMSE",
+    "first-pose aligned ATE",
+    "endpoint position error in first-pose gauge",
+    "causal graph output and full-trajectory graph refinement",
+    "relative camera-pose error on accepted revisit factors",
+    "withheld C LiDAR depth error at reliable matched pixels",
+    "warm update time excludes feature extraction and image matching"
+  ],
+  "controls": [
+    "raw FAST-LIO2",
+    "PIN constant-velocity tracking on FAST-LIO2 deskewed input",
+    "PIN with FAST-LIO2 motion prior and native loop closure",
+    "identical PIN graph optimizer with no visual constraints",
+    "explicit measured surface plus scaled frozen depth",
+    "global analytic 8D",
+    "per-cell analytic 8D",
+    "per-cell native four-layer DPT token TTT",
+    "two-stage observable event gate"
+  ],
+  "visual_noise": {
+    "rotation_deg": 3,
+    "translation_m": 0.3,
+    "huber": 1.345,
+    "sensitivity_sigma_multipliers": [
+      0.5,
+      2
+    ]
+  },
+  "online_gate": {
+    "check_ray_count_min": 60,
+    "cells_with_four_check_rays_min": 8,
+    "cell_median_signed_log_error_iqr_min": 0.035,
+    "held_out_relative_gain_min": 0.1,
+    "held_out_absolute_log_gain_min": 0.003
+  },
+  "paired_filter": {
+    "ransac": "explicit control, 300 iterations, 3 px, fixed consensus for every arm",
+    "min_inliers": 10,
+    "min_hull_fraction": 0.035,
+    "max_lio_translation_disagreement_m": 2,
+    "max_lio_rotation_disagreement_deg": 15
+  },
+  "native_adaptation": {
+    "basis": "simulation-fitted, frozen",
+    "rank_per_cell": 8,
+    "steps": 3,
+    "learning_rate": 0.2,
+    "vision": "lidar",
+    "tokens": "DPT patch inputs at all four native scales",
+    "map_snapshot": "online PIN-SLAM local neural-point coordinates, one backend node before first B scan"
+  },
+  "stress": "Seeded thinning to one eighth of the slow mapper's support returns only. Same front, graph, visual features and persistent PIN anchor map.",
+  "reference": "Oxford TLS-registered gt-tum.txt, base frame, converted to lidar and used only for scoring; no per-sequence scale fitting.",
+  "interpretation": "A single route with repeated and possibly correlated revisit events; no confidence claim from treating events as independent."
+}

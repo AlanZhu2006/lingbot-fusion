@@ -221,4 +221,4 @@ para(
 para(
     "完整数值、逐事件结果和扫描控制条件见同目录的 scores.json。工作站原始实验目录为 `/home/asus/Research/revisit-geometry/runs/long-oxford`。"
 )
-out.write_text("\n".join(lines) + "\n")
+out.write_text("\n".join(lines).rstrip() + "\n")

@@ -27,13 +27,13 @@ gt = interpolate(raw[:, 0], matrices(raw) @ bl, ts)
 g0 = np.linalg.inv(gt[0]) @ gt
 g0 = g0[:, :3, 3]
 fig, axes = plt.subplots(
-    2,
+    3,
     1,
-    figsize=(8.4, 6.7),
-    gridspec_kw={"height_ratios": [1.2, 1]},
+    figsize=(8.4, 8.6),
+    gridspec_kw={"height_ratios": [1.3, 1, 1]},
     layout="constrained",
 )
-ax, low = axes
+ax, low, live = axes
 ax.plot(g0[:, 0], g0[:, 1], color="#263e53", lw=2, label="TLS reference")
 fast = pin["lio"][take]
 ll = np.linalg.inv(fast[0]) @ fast
@@ -80,6 +80,28 @@ low.set(
     title="Final graph · difference in position error, aligned at start",
 )
 low.legend(fontsize=8)
+for seed, color in ((42, "#126f82"), (43, "#9a581d"), (44, "#86528a")):
+    suffix = "" if seed == 42 else f"-seed{seed}"
+    curves = {}
+    for arm in ("shared", "token"):
+        with np.load(root / f"closed-full-{arm}{suffix}" / "trajectory.npz") as z:
+            x = z["causal"][take]
+            xp = np.linalg.inv(x[0]) @ x
+            curves[arm] = np.linalg.norm(xp[:, :3, 3] - g0, axis=1)
+    live.plot(
+        ts - ts[0],
+        100 * (curves["token"] - curves["shared"]),
+        color=color,
+        lw=1.2,
+        label=f"Seed {seed}",
+    )
+live.axhline(0, color="#273849", lw=0.7)
+live.set(
+    xlabel="Elapsed time (s)",
+    ylabel="Token minus shared error (cm)",
+    title="Online PIN map feedback · full support, aligned at start",
+)
+live.legend(fontsize=8)
 for a in axes:
     a.spines[["right", "top"]].set_visible(False)
     a.grid(alpha=0.15)

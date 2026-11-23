@@ -1,0 +1,46 @@
+{
+  "dataset": "03f4382308333aa70c3253f12acd3fbf0c7c4a15",
+  "source": {
+    "FAST_LIO": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+    "PIN_SLAM": "e2b7fbf328e5fac1d638e217d70a69cbe9f30a52",
+    "lingbot-map": "b9dd1b1de535e6d36e777fb42b8433c781bfd783"
+  },
+  "image": "sha256:ef5fdebeaa881604208c067f96d42b61331825309e559c093e24e9e89c7d3d2e",
+  "raw": {
+    "raw_spins": 2894,
+    "without_full_imu": 1,
+    "invalid_clock_returns": 0,
+    "spins": 2893,
+    "imu": 115459,
+    "rings": 64,
+    "first": [
+      1710338099.0520751,
+      1710338099.1519792,
+      53428,
+      63
+    ],
+    "last": [
+      1710338387.8368251,
+      1710338387.9367094,
+      51163,
+      62
+    ],
+    "imu_first": 1710338098.9905815,
+    "imu_last": 1710338387.9695663
+  },
+  "checksums": {
+    "scores.json": "1645093a0ee8d5f98edb7f2acd502dec407d671077466cd629e3d4e594f511fc",
+    "estimated-trajectories.npz": "792009c80216038df18d21869a728f11204704092d1e0dc2d4adb8f910f1614f",
+    "pin-fast/trajectory.npz": "9d3618ea3a48e554a5bcf22516d26a67b1769d1980bec477b7798a36113f1119",
+    "rate10/pin-fast/trajectory.npz": "8a1bd77c668e22f72300860de9e49af7ae84a21d2f19a9c902a4ed21d0bc58e0",
+    "graphs.npz": "9915b33a416fe6ce1e71e0df1f75bf78cddaefaa6427b3708ecb151e44a01a21",
+    "visual.json": "1f6702d28a68171fe50ea89b74150d04fcd1711e500105393f9013d4348ce379",
+    "sparse/visual.json": "000df64d789c12f08973657b2541c74d25f5b7c5d7fac7614154583bcbeb17d6",
+    "route.png": "cf5c6cceb322dba7fefbc6c9ead5f9513ea6b35eaab820fb9e766ef86e30d3af"
+  },
+  "paired_edges": 20,
+  "closed_loop_runs": 13,
+  "full_rate_replay_max_position_difference_m": 0.004232874524683602,
+  "dense_reference_nodes": 2889,
+  "score_file": "scores.json"
+}

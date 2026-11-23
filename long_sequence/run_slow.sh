@@ -9,6 +9,8 @@ cpu() { systemd-run --user --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 -
 gpu() { (flock -x 9; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; cpu "$@") 9>.gpu.lock; }
 case "$1" in
  pin) cpu long_sequence/events.py "$root"; touch "$root/retrieval.done"; gpu long_sequence/pin_front.py "$root" ;;
+ feedback) gpu long_sequence/pin_front.py "$root" --feedback "$2" --variant "$3" --seed "${4:-42}" ;;
+ rate10) if [[ "$2" = uniform ]]; then gpu long_sequence/pin_front.py "$root/rate10" --uniform; else gpu long_sequence/pin_front.py "$root/rate10"; fi ;;
  uniform) gpu long_sequence/pin_front.py "$root" --uniform ;;
  visual)
     while [[ ! -f "$root/retrieval.done" ]]; do sleep 2; done

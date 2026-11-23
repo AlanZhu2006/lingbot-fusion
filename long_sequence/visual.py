@@ -175,6 +175,18 @@ for folder in sorted((src / "events").iterdir()):
         info.update(inliers=len(ids), coverage=coverage)
         estimated = np.load(folder / "observations.npz")["poses"]
         expected = np.linalg.inv(estimated[0]) @ estimated[5]
+        ray_c = unproject(uv[ids], np.ones(len(ids)), K) @ expected[:3, :3].T
+        ray_a = unproject(xy[ids], np.ones(len(ids)), K)
+        cosine = (ray_c * ray_a).sum(1) / (
+            np.linalg.norm(ray_c, axis=1) * np.linalg.norm(ray_a, axis=1)
+        )
+        info["median_parallax_deg"] = float(
+            np.median(np.rad2deg(np.arccos(cosine.clip(-1.0, 1.0))))
+        )
+        info["median_match_depth_m"] = float(np.median(depths["shared"][ids]))
+        info["mean_depth_change_m"] = float(
+            np.mean(abs(depths["shared"][ids] - depths["token"][ids]))
+        )
         for method, z in depths.items():
             xyz = unproject(uv[ids], z[ids], K)
             r, v = cv2.solvePnPRefineLM(xyz, xy[ids], K, None, rv.copy(), tv.copy())

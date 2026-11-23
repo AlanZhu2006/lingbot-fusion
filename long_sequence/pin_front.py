@@ -9,6 +9,7 @@ import torch
 import yaml
 
 from poses import matrices
+from feedback import Feedback
 
 base = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(base / "third_party/PIN_SLAM"))
@@ -20,9 +21,19 @@ from model.neural_points import NeuralPoints  # noqa: E402
 p = argparse.ArgumentParser()
 p.add_argument("root", type=Path)
 p.add_argument("--uniform", action="store_true")
+p.add_argument(
+    "--feedback",
+    choices=["shared", "token", "cell8", "explicit", "selective", "repeat"],
+)
+p.add_argument("--variant", choices=["full", "sparse"], default="full")
+p.add_argument("--seed", type=int, default=42)
 a = p.parse_args()
 root = a.root.resolve()
 name = "pin-uniform" if a.uniform else "pin-fast"
+if a.feedback:
+    name = f"closed-{a.variant}-{a.feedback}"
+if a.seed != 42:
+    name += f"-seed{a.seed}"
 out = root / name
 out.mkdir(exist_ok=True)
 raw = np.loadtxt(root / "fast/poses.txt")
@@ -49,7 +60,7 @@ cfg["pgo"]["pgo_freq_frame"] = 20
 # Snapshot the live map one node before the first scan allowed to update visual memory.
 requests = {}
 maps = []
-if not a.uniform:
+if not a.uniform and not a.feedback:
     (out / "anchors").mkdir(exist_ok=True)
     for record in sorted((root / "events").glob("*/event.json")):
         node = json.loads(record.read_text())["nodes"][3] - 1
@@ -131,4 +142,25 @@ def export(self):
 
 SLAMDataset.write_results = export
 sys.argv = [str(base / "third_party/PIN_SLAM/pin_slam.py"), str(out / "config.yaml")]
-pin_slam.app()
+sys.argv.extend(["--seed", str(a.seed)])
+if a.feedback:
+    adapter = Feedback(root, a.feedback, a.variant, times, est)
+    source_path = Path(pin_slam.__file__)
+    code = source_path.read_text()
+    marker = "        T4 = get_time()"
+    assert code.count(marker) == 1
+    code = code.replace(
+        marker,
+        "        apply_visual(frame_id, pgm, dataset, neural_points, mapper, config)\n"
+        + marker,
+    )
+    namespace = dict(
+        __name__="pin_slam_feedback",
+        __file__=str(source_path),
+        apply_visual=adapter.apply,
+    )
+    exec(compile(code, str(source_path), "exec"), namespace)
+    namespace["app"](standalone_mode=False)
+    (out / "deliveries.json").write_text(json.dumps(adapter.log, indent=2))
+else:
+    pin_slam.app()

@@ -8,6 +8,7 @@ class OxfordReplay {
     double imu_t, a[3], g[3];
     bool pending;
     int scan = -1, emitted = 0;
+    const int export_stride = std::getenv("LIO_EXPORT_STRIDE") ? std::stoi(std::getenv("LIO_EXPORT_STRIDE")) : 5;
     void read_imu() {
         pending = bool(imu >> imu_t >> a[0] >> a[1] >> a[2] >> g[0] >> g[1] >> g[2]);
     }
@@ -16,6 +17,7 @@ public:
         imu(std::string(std::getenv("LIO_INPUT"))+"/imu.txt"),destination(std::getenv("LIO_OUT")) {
         poses.open(destination+"/poses.txt");
         if (!scans || !imu || !poses) throw std::runtime_error("missing replay inputs or destination");
+        if (export_stride < 1) throw std::runtime_error("Invalid export stride");
         read_imu();
     }
     bool pump() {
@@ -54,7 +56,7 @@ public:
         const V3D t=state_point.pos+state_point.rot*state_point.offset_T_L_I;
         const auto P=kf.get_P();
         poses<<std::setprecision(17)<<lidar_end_time<<" "<<t.transpose()<<" "<<q.coeffs().transpose()<<" "<<effct_feat_num<<" "<<res_mean_last<<" "<<P.block<3,3>(0,0).trace()<<" "<<scan<<"\n";
-        if (emitted++ % 5 == 0) {
+        if (emitted++ % export_stride == 0) {
             char name[64]; std::snprintf(name,sizeof(name),"/deskew/%06d.bin",scan);
             std::ofstream f(destination+name,std::ios::binary);
             for (const auto &p:*feats_undistort) {

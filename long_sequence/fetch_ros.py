@@ -127,7 +127,9 @@ with tarfile.open(out / "ros.partial", "w") as tar:
                 dict(
                     Config="blobs/sha256/" + data[0]["digest"][7:],
                     RepoTags=["ros:noetic-perception"],
-                    Layers=["blobs/sha256/" + l["digest"][7:] for l in data[1:]],
+                    Layers=[
+                        "blobs/sha256/" + layer["digest"][7:] for layer in data[1:]
+                    ],
                 )
             ]
         ).encode(),

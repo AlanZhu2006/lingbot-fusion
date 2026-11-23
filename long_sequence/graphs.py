@@ -5,18 +5,40 @@ import json
 from pathlib import Path
 import numpy as np
 import gtsam
+from poses import matrices
 
 p = argparse.ArgumentParser()
 p.add_argument("root", type=Path)
 p.add_argument("--variant", default="full")
 p.add_argument("--sigma-mult", type=float, default=1.0)
+p.add_argument("--single-event-switch", action="store_true")
+p.add_argument("--backbone", choices=["pin", "lio"], default="pin")
+p.add_argument("--no-pin-loops", action="store_true")
+p.add_argument("--dense-pin", action="store_true")
+p.add_argument("--laser-check", action="store_true")
 args = p.parse_args()
 root = args.root
 src = root if args.variant == "full" else root / args.variant
-data = np.load(root / "pin-fast/trajectory.npz")
+data = np.load(
+    root
+    / (
+        "rate10/pin-fast/trajectory.npz"
+        if args.dense_pin
+        else "pin-fast/trajectory.npz"
+    )
+)
 events = json.loads((src / "visual.json").read_text())
-odom = data["odom"]
+laser = (
+    {e["name"]: e for e in json.loads((root / "lidar_check.json").read_text())}
+    if args.laser_check
+    else {}
+)
+odom = data["odom" if args.backbone == "pin" else "lio"]
 fast = data["lio"]
+if args.dense_pin:
+    original = np.loadtxt(root / "fast/poses.txt")
+    assert np.allclose(original[:, 0], data["time"], rtol=0, atol=1e-4)
+    fast = matrices(original)
 sig = gtsam.noiseModel.Diagonal.Sigmas(data["sigmas"])
 prior = gtsam.noiseModel.Diagonal.Sigmas(np.full(6, 1e-6))
 vis_noise = gtsam.noiseModel.Robust.Create(
@@ -27,30 +49,51 @@ vis_noise = gtsam.noiseModel.Robust.Create(
 )
 
 
-def trajectories(method):
+def trajectories(method, switch=None):
     by_end = {}
     for (i, j), T in zip(data["loops"], data["loop_trans"]):
-        by_end.setdefault(j, []).append((i, T, sig))
+        if not args.no_pin_loops:
+            by_end.setdefault(j, []).append((i, T, sig))
     if method != "pin_graph":
         for e in events:
             if not e["accepted"]:
                 continue
             i, j = e["nodes"][0], e["nodes"][5]
+            if args.dense_pin:
+                i, j = (
+                    np.searchsorted(
+                        data["time"], np.asarray(e["times"])[[0, 5]], side="right"
+                    )
+                    - 1
+                )
             wc = np.load(src / "events" / e["name"] / "observations.npz")["poses"]
             arm = (
                 ("token" if e["select_token"] else "shared")
                 if method == "selective"
                 else method
             )
+            if switch is not None:
+                arm = "token" if e["name"] == switch else "shared"
+            observed = e["times"][5]
+            if method in ("gicp", "laser_gate"):
+                check = laser[e["name"]]
+                observed += check["delay_s"][1]
+                if method == "laser_gate":
+                    arm = "token" if check[args.variant]["select"] else "shared"
+                    measurement = e["factors"][arm]
+                else:
+                    measurement = check["GICP"]
+            else:
+                measurement = e["factors"][arm]
             z = (
                 np.linalg.inv(fast[i])
                 @ wc[0]
-                @ np.asarray(e["factors"][arm])
+                @ np.asarray(measurement)
                 @ np.linalg.inv(wc[5])
                 @ fast[j]
             )
             # Measurements at image time arrive at the first graph node at/after the image.
-            arrival = int(np.searchsorted(data["time"], e["times"][5]))
+            arrival = int(np.searchsorted(data["time"], observed))
             if arrival < len(odom):
                 by_end.setdefault(arrival, []).append((i, j, z, vis_noise))
     isam = gtsam.ISAM2()
@@ -86,8 +129,32 @@ def trajectories(method):
     )
 
 
+if args.single_event_switch:
+    results = {
+        e["name"]: trajectories("shared", switch=e["name"])[1]
+        for e in events
+        if e["accepted"]
+    }
+    np.savez_compressed(src / "single_switch.npz", **results)
+    raise SystemExit(0)
+
 arrays = {}
-for arm in ["pin_graph", "explicit", "shared", "cell8", "token", "selective"]:
+arms = (
+    ["laser_gate", "gicp"]
+    if args.laser_check
+    else ["pin_graph", "explicit", "shared", "cell8", "token", "selective"]
+)
+for arm in arms:
     arrays[arm + "_online"], arrays[arm] = trajectories(arm)
 file = "graphs.npz" if args.sigma_mult == 1 else f"graphs_sigma{args.sigma_mult:g}.npz"
+if args.backbone == "lio":
+    file = "lio_visual_only.npz" if args.no_pin_loops else "lio_pin_loops.npz"
+if args.dense_pin:
+    file = "dense_pin_graphs.npz"
+if args.laser_check:
+    file = (
+        f"laser_{args.backbone}_only.npz"
+        if args.no_pin_loops
+        else f"laser_{args.backbone}.npz"
+    )
 np.savez_compressed(src / file, **arrays)

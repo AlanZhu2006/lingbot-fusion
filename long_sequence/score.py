@@ -39,7 +39,7 @@ truth = interpolate(gt_times, gt_l, times)
 dist = np.r_[0, np.linalg.norm(np.diff(truth[:, :3, 3], axis=0), axis=1).cumsum()]
 
 
-def metrics(all_poses):
+def metrics(all_poses, mask=mask, truth=truth, dist=dist):
     est = all_poses[mask]
     x = est[:, :3, 3]
     y = truth[:, :3, 3]
@@ -106,6 +106,8 @@ deskew = sorted((root / "fast/deskew").glob("*.bin"))
 def held_rays(src, event):
     # Only read the later C scan after factors have been sealed. Use nearest measured pixel.
     k = event["nodes"][5]
+    if k in [event["nodes"][i] for i in (0, 1, 3, 4)]:
+        return {"count": 0, "shared_with_support": True}
     ctime = event["times"][5]
     wc = interpolate(fast[:, 0], fast_frames, [ctime])[0] @ np.linalg.inv(CL)
     T = np.linalg.inv(wc) @ pin["lio"][k]
@@ -153,6 +155,9 @@ for key, src in (("full", root), ("sparse", root / "sparse")):
                 "coverage",
                 "addressed",
                 "surface_blend",
+                "median_parallax_deg",
+                "median_match_depth_m",
+                "mean_depth_change_m",
                 "shared_support",
                 "token_support",
                 "heterogeneity",
@@ -186,7 +191,100 @@ for key, src in (("full", root), ("sparse", root / "sparse")):
     for f in sorted(src.glob("graphs_sigma*.npz")):
         with np.load(f) as ss:
             val[f.stem] = {k: metrics(ss[k]) for k in ("shared", "token")}
+    if (src / "single_switch.npz").exists():
+        with np.load(src / "single_switch.npz") as switches:
+            for event in events:
+                one = metrics(switches[event["name"]])
+                event["switch_ate_mm"] = 1000 * (
+                    one["ate_m"] - val["metrics"]["shared"]["ate_m"]
+                )
+                event["switch_end_mm"] = 1000 * (
+                    one["end_m"] - val["metrics"]["shared"]["end_m"]
+                )
+    for graph_file in src.glob("lio_*.npz"):
+        with np.load(graph_file) as extra:
+            val[graph_file.stem] = {
+                k: metrics(extra[k])
+                for k in [
+                    "pin_graph",
+                    "explicit",
+                    "shared",
+                    "cell8",
+                    "token",
+                    "selective",
+                ]
+            }
+    for graph_file in src.glob("laser_*.npz"):
+        with np.load(graph_file) as extra:
+            val[graph_file.stem] = {k: metrics(extra[k]) for k in extra.files}
+    if (root / "lidar_check.json").exists():
+        laser = {
+            item["name"]: item
+            for item in json.loads((root / "lidar_check.json").read_text())
+        }
+        for event, meta in [
+            (i, next(x for x in ev if x["name"] == i["name"])) for i in events
+        ]:
+            item = laser[event["name"]]
+            event["laser_check"] = item[key]
+            ts = np.asarray(meta["times"])[[0, 5]]
+            cams = interpolate(gt_times, gt_l, ts) @ np.linalg.inv(CL)
+            residual = np.linalg.inv(np.linalg.inv(cams[0]) @ cams[1]) @ item["GICP"]
+            event["gicp_m"] = float(np.linalg.norm(residual[:3, 3]))
     report["variants"][key] = val
+positions = matrices(fast)
+dense_mask = eligible(fast[:, 0])
+dense_gt = interpolate(gt_times, gt_l, fast[dense_mask, 0])
+dense_dist = np.r_[
+    0, np.linalg.norm(np.diff(dense_gt[:, :3, 3], axis=0), axis=1).cumsum()
+]
+dense_args = (dense_mask, dense_gt, dense_dist)
+report["high_rate"] = {
+    "front": metrics(positions, *dense_args),
+    "nodes": int(dense_mask.sum()),
+}
+for method in ("pin-uniform", "pin-fast"):
+    f = root / "rate10" / method / "trajectory.npz"
+    if f.exists():
+        with np.load(f) as z:
+            assert np.allclose(z["time"], fast[:, 0], atol=1e-4, rtol=0)
+            sub = np.searchsorted(z["time"], pin["time"])
+            report["high_rate"][method] = {
+                "all_final": metrics(z["pgo"], *dense_args),
+                "all_online": metrics(z["causal"], *dense_args),
+                "on_common_nodes": metrics(z["pgo"][sub]),
+                "on_common_odom": metrics(z["odom"][sub]),
+                "lidar_loops": len(z["loops"]),
+            }
+for key, src in (("full", root), ("sparse", root / "sparse")):
+    f = src / "dense_pin_graphs.npz"
+    if f.exists():
+        with np.load(f) as z:
+            report["variants"][key]["dense_pin_graph"] = {
+                k: metrics(z[k], *dense_args) for k in z.files
+            }
+report["closed_loop"] = {}
+for traj in sorted(root.glob("closed-*/trajectory.npz")):
+    directory = traj.parent
+    if not (directory / "deliveries.json").exists():
+        continue
+    with np.load(traj) as z:
+        assert np.array_equal(z["time"], pin["time"])
+        report["closed_loop"][directory.name] = dict(
+            online=metrics(z["causal"]),
+            final=metrics(z["pgo"]),
+            lidar_loops=len(z["loops"]),
+            visual_edges=len(json.loads((directory / "deliveries.json").read_text())),
+        )
+        # Causal map-to-odometry transform is held until the next backend estimate arrives.
+        previous = np.searchsorted(pin["time"], fast[:, 0], side="right") - 1
+        assert (previous >= 0).all()
+        corrected = (
+            z["causal"][previous] @ np.linalg.inv(z["lio"][previous]) @ positions
+        )
+        report["closed_loop"][directory.name]["online_10hz"] = metrics(
+            corrected, *dense_args
+        )
 (root / "scores.json").write_text(json.dumps(report, indent=2, allow_nan=False))
 print("full route:", report["time_s"], report["length_m"], report["pin_loops"])
 for k, v in report["variants"].items():

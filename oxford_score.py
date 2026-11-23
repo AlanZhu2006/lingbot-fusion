@@ -16,7 +16,7 @@ def main():
     p.add_argument("pilot", type=Path)
     p.add_argument("oxford", type=Path)
     a = p.parse_args()
-    groups = read_data(a.oxford / "prepared")
+    groups = read_data(a.oxford / "prepared_full")
     cases = groups["oxford"]
     by_event = {e: {} for e, _, _ in cases}
     for arm in ("scalar", "shared", "lidar", "flow", "teacher"):
@@ -36,7 +36,7 @@ def main():
         params = json.loads((source / "results.json").read_text())
         basis = torch.load(source / "directions.pt", weights_only=True).cuda()
         for name, _, _ in cases:
-            event = Event(a.oxford, a.oxford / "prepared" / name)
+            event = Event(a.oxford, a.oxford / "prepared_full" / name)
             diffs, ok, before, after, zero = adapt(
                 head, event, basis, params["selected_rate"], params["steps"], arm
             )

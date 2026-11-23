@@ -106,7 +106,7 @@ def keypoints_for_pose(a, b):
     return tuple(np.array(pairs).transpose(1, 0, 2))
 
 
-def build(event, prior, anchors, flow, teacher, out):
+def build(event, prior, anchors, flow, teacher, out, stride=6):
     obs = np.load(event / "observations.npz")
     rgbs = obs["rgb"]
     K = obs["K"]
@@ -205,7 +205,8 @@ def build(event, prior, anchors, flow, teacher, out):
             if path is not None:
                 points = np.load(path)[str(i)]
                 pack(name + str(i), i, points[:, :2], points[:, 2], A)
-    v, u = np.mgrid[3:h:6, 3:w:6]
+    start = stride // 2
+    v, u = np.mgrid[start:h:stride, start:w:stride]
     for role, i in [("C", 5), ("D", 6)]:
         pack(role, i, np.c_[u.ravel(), v.ravel()])
     src, dst = keypoints_for_pose(rgbs[4], rgbs[5])
@@ -231,7 +232,10 @@ def main():
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--teacher", action="store_true")
+    p.add_argument("--stride", type=int, default=6)
     args = p.parse_args()
+    if args.stride < 1:
+        p.error("--stride must be positive")
     args.output.mkdir(parents=True, exist_ok=True)
     for event in sorted((args.root / "events").iterdir()):
         name = event.name + ".npz"
@@ -246,6 +250,7 @@ def main():
             args.root / "flow" / name,
             args.root / "teacher" / name if args.teacher else None,
             out,
+            args.stride,
         )
         print(event.name, flush=True)
 

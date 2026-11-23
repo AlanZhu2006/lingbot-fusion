@@ -17,6 +17,6 @@ wait_for weights/lingbot-map.pt
 gpu encode.py "$root/events" "$root/features" >"$root/encode.log" 2>&1
 wait_for weights/V1.1.pth
 gpu visual_proposals.py "$root/events" "$root/teacher" --teacher >"$root/teacher.log" 2>&1
-run prepare.py "$root" "$root/prepared" --teacher >"$root/prepare.log" 2>&1
+run prepare.py "$root" "$root/prepared_full" --teacher --stride 1 >"$root/prepare.log" 2>&1
 wait_for "$pilot/fit-native-teacher/results.json"
 gpu oxford_score.py "$pilot" "$root" >"$root/score.log" 2>&1

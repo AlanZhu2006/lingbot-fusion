@@ -21,7 +21,7 @@ if __name__ == "__main__":
     for prefix, root, pack in (
         ("reference", a.pilot, "prepared_native"),
         ("estimated", a.estimated, "prepared_native"),
-        ("physical", a.oxford, "prepared"),
+        ("physical", a.oxford, "prepared_full"),
     ):
         groups = read_data(root / pack)
         cases = [

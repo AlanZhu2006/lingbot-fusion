@@ -165,6 +165,12 @@ def main():
         )
     lines += [
         "",
+        "对整张针孔图做预测后，C 的评分使用两帧中分别 "
+        + "、".join(
+            str(v["explicit"]["C_count"]) for _, v in sorted(real["events"].items())
+        )
+        + " 个有独立有效回波的像素。",
+        "",
         "两次 A 帧的投影量程与发布方深度产品重合像素的中位绝对差分别为 "
         + "、".join(val(v["median_abs_m"], 1000, 2) for v in real_cal)
         + " 毫米。两种深度源自同一硬件观测；这里验证坐标、单位与投影。",

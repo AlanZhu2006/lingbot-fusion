@@ -1,0 +1,32 @@
+{
+  "repositories": {
+    "PIN_SLAM": {
+      "url": "https://github.com/PRBonn/PIN_SLAM.git",
+      "commit": "e2b7fbf328e5fac1d638e217d70a69cbe9f30a52"
+    },
+    "lingbot-map": {
+      "url": "https://github.com/Robbyant/lingbot-map.git",
+      "commit": "b9dd1b1de535e6d36e777fb42b8433c781bfd783"
+    },
+    "SLAM-Former": {
+      "url": "https://github.com/Tsinghua-MARS-Lab/SLAM-Former.git",
+      "commit": "0071ca9e6c53aec55572a5557c5fcf3a23cdba5d"
+    }
+  },
+  "checkpoints": [
+    {
+      "repo": "robbyant/lingbot-map",
+      "revision": "e8984048a940fbdfa19909f8cc0c0ad834c1ee5a",
+      "path": "lingbot-map.pt",
+      "sha256": "ee665103348e07e6b826d529b8e61de8f413d5432a4f2e84970d6c8fd2e1cd72",
+      "size": 4632303465
+    },
+    {
+      "repo": "Jarrome/SLAM-Former",
+      "revision": "0af12207dc1e79fc4d3fd2a191aa72085cabeda9",
+      "path": "518/V1.1.pth",
+      "sha256": "6e5753511809a068d845b1a1b35d090c5d9c391615b2de46ccd54f0207ae6aab",
+      "size": 3865791054
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+__pycache__/
+.ruff_cache/
+*.pyc
+.gpu.lock
+.deps/
+.protobuf5/
+third_party/
+runs/
+weights/
+

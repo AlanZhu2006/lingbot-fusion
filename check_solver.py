@@ -8,13 +8,13 @@ import numpy as np
 import torch
 from scipy.spatial.transform import Rotation
 
-from train import Reader, solve
+from train import HierarchicalReader, solve
 
 
 def main():
     torch.manual_seed(9)
     g = np.random.default_rng(902)
-    model = Reader(dim=4, rank=3).double()
+    model = HierarchicalReader(dim=4, rank=3).double()
     features = torch.randn(32, 4, dtype=torch.double)
     ids = torch.arange(32) % 4
     y = torch.randn(32, dtype=torch.double) * 0.08
@@ -35,6 +35,24 @@ def main():
             )
         )
     error = float(np.abs(np.array(truth) - coeff[:4].detach().numpy()).max())
+    # Direct joint solve with a shared block and four local blocks is an independent reference.
+    joint = np.zeros((len(y), 15))
+    joint[:, :3] = keys
+    for j, cell in enumerate(ids):
+        start = 3 + 3 * int(cell)
+        joint[j, start : start + 3] = keys[j]
+    prior = np.repeat(
+        [lam]
+        + [float(torch.nn.functional.softplus(model.log_local_ridge).detach())] * 4,
+        3,
+    )
+    dense = np.linalg.solve(
+        joint.T @ (weight.numpy()[:, None] * joint) + np.diag(prior),
+        joint.T @ (weight * y).numpy(),
+    ).reshape(5, 3)
+    mixed = solve(model, support, 4, hierarchical=True).detach().numpy()
+    mixed_error = float(np.abs(mixed[:4] - (dense[0] + dense[1:])).max())
+    assert mixed_error < 1e-10
     shuffle = torch.randperm(len(y))
     duplicate_order = solve(
         model, {key: value[shuffle] for key, value in support.items()}, 4
@@ -70,6 +88,7 @@ def main():
     assert error < 1e-7 and permutation_error < 1e-12 and derivative_error < 5e-6
     result = dict(
         reference_max_abs=error,
+        hierarchical_joint_solve_max_abs=mixed_error,
         reorder_max_abs=permutation_error,
         ridge_gradient_abs=derivative_error,
         empty_cell_and_sentinel_zero=True,

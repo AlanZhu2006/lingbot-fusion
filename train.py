@@ -72,7 +72,17 @@ class Reader(nn.Module):
         )
 
 
-def solve(model, support, n, scalar=False, global_memory=False):
+class HierarchicalReader(Reader):
+    def __init__(self, dim=36, rank=8):
+        super().__init__(dim, rank)
+        self.log_local_ridge = nn.Parameter(torch.tensor(12.0))
+
+
+def build_reader(arm):
+    return HierarchicalReader() if arm == "hierarchical" else Reader()
+
+
+def solve(model, support, n, scalar=False, global_memory=False, hierarchical=False):
     """Exact ridge solution per visible cell. Last sentinel is always a zero read."""
     k = model.keys(support["x"], scalar)
     idx = support["cell"].long()
@@ -91,10 +101,25 @@ def solve(model, support, n, scalar=False, global_memory=False):
         0, ids, k[:, :, None] * k[:, None, :] * weight[:, None, None]
     )
     info = info.index_add(0, ids, k * (weight * y)[:, None])
-    precision = precision + F.softplus(model.log_ridge) * torch.eye(
-        rank, device=k.device, dtype=k.dtype
-    )
-    coeff = torch.linalg.solve(precision, info.unsqueeze(-1)).squeeze(-1)
+    identity = torch.eye(rank, device=k.device, dtype=k.dtype)
+    global_prior = F.softplus(model.log_ridge)
+    if hierarchical:
+        local_prior = F.softplus(model.log_local_ridge)
+        local_precision = precision + local_prior * identity
+        # Eliminate the local codes and solve exactly for the shared systematic component.
+        projected = torch.linalg.solve(
+            local_precision, torch.cat([precision, info.unsqueeze(-1)], dim=-1)
+        )
+        system = global_prior * identity + local_prior * projected[:, :, :rank].sum(0)
+        shared = torch.linalg.solve(system, local_prior * projected[:, :, rank].sum(0))
+        local = torch.linalg.solve(
+            local_precision, (info - (precision @ shared)).unsqueeze(-1)
+        ).squeeze(-1)
+        coeff = shared + local
+    else:
+        coeff = torch.linalg.solve(
+            precision + global_prior * identity, info.unsqueeze(-1)
+        ).squeeze(-1)
     if global_memory:
         coeff = coeff.expand(n, -1)
     return F.pad(coeff, (0, 0, 0, 1))
@@ -126,7 +151,7 @@ def prediction(model, row, theta, arm):
         return (
             (1 - row["dotw"]) * row["base"].log() + row["dotw"] * row["dot"].log()
         ).exp()
-    return query(model, row, theta, arm == "scalar", arm)
+    return query(model, row, theta, arm in ("scalar", "global-scale"), arm)
 
 
 def adapt(model, data, arm):
@@ -139,8 +164,15 @@ def adapt(model, data, arm):
         more = rows(data, arm + "3", arm + "4")
         more["weight"] = torch.full_like(more["z"], 0.25)
         support = {key: torch.cat([v, more[key]]) for key, v in support.items()}
-    scalar = arm == "scalar"
-    raw = solve(model, support, n, scalar, arm == "shared")
+    scalar = arm in ("scalar", "global-scale")
+    raw = solve(
+        model,
+        support,
+        n,
+        scalar,
+        arm in ("shared", "global-scale"),
+        arm == "hierarchical",
+    )
     check = rows(data, "check3", "check4")
     change = residual(model, check, raw, scalar)
     target = (check["z"] / check["base"]).clamp_min(0.001).log()
@@ -155,7 +187,7 @@ def qloss(model, data, target, arm):
     total = 0
     for name in ("C", "D"):
         row = rows(data, name)
-        pred = query(model, row, theta, arm == "scalar", arm)
+        pred = query(model, row, theta, arm in ("scalar", "global-scale"), arm)
         truth = target[name]
         valid = (truth > 0.25) & (truth < 12)
         if not valid.any():
@@ -260,7 +292,15 @@ def main():
     p.add_argument("--seed", type=int, default=617)
     p.add_argument(
         "--fit",
-        choices=["scalar", "shared", "lidar", "flow", "teacher"],
+        choices=[
+            "scalar",
+            "shared",
+            "lidar",
+            "flow",
+            "teacher",
+            "global-scale",
+            "hierarchical",
+        ],
         default="lidar",
     )
     args = p.parse_args()
@@ -272,7 +312,7 @@ def main():
     torch.set_num_threads(2)
     cv2.setNumThreads(1)
     groups = read_data(args.prepared)
-    model = Reader()
+    model = build_reader(args.fit)
     opt = torch.optim.AdamW(model.parameters(), lr=0.002)
     trace = []
     best = None
@@ -314,6 +354,8 @@ def main():
     ]
     if "teacher3_x" in groups["train"][0][1]:
         arms += ["explicit-teacher", "teacher"]
+    if args.fit in ("global-scale", "hierarchical"):
+        arms = ["explicit", args.fit]
     items = evaluate(
         model, [v for split, ss in groups.items() if split != "train" for v in ss], arms
     )

@@ -40,8 +40,8 @@ class Event:
         self.name = folder.name
         with np.load(folder / "input.npz") as file:
             self.data = {k: torch.from_numpy(file[k].copy()) for k in file}
-        with np.load(folder / "score.npz") as file:
-            self.score = {k: torch.from_numpy(file[k].copy()) for k in file}
+        self.score_path = folder / "score.npz"
+        self._score = None
         cache = torch.load(
             root / "native_tokens" / (self.name + ".pt"), mmap=True, weights_only=True
         )
@@ -51,16 +51,30 @@ class Event:
         self.num_cells = int(self.data["n"])
         self.scale = float(self.data["scale"])
 
+    @property
+    def score(self):
+        if self._score is None:
+            with np.load(self.score_path) as file:
+                self._score = {k: torch.from_numpy(file[k].copy()) for k in file}
+        return self._score
+
     def decode(self, head, index, delta=None):
         tokens = self.tokens[index - 3].cuda().float().unsqueeze(1)
         layers = list(tokens.unbind(0))
         layers = [layer.unsqueeze(0) for layer in layers]
         if delta is not None:
-            original = layers[-1]
-            layers[-1] = torch.cat(
-                (original[:, :, : self.offset], original[:, :, self.offset :] + delta),
-                dim=2,
-            )
+            patch_count = layers[0].shape[2] - self.offset
+            delta = delta.reshape(patch_count, len(layers), layers[0].shape[-1])
+            layers = [
+                torch.cat(
+                    (
+                        original[:, :, : self.offset],
+                        original[:, :, self.offset :] + delta[:, level, :],
+                    ),
+                    dim=2,
+                )
+                for level, original in enumerate(layers)
+            ]
         # This head uses image dimensions when extracting geometry and feeds only tokens to fusion.
         img = layers[0].new_zeros(1, 1, 3, *self.shape)
         depth, _ = head(layers, images=img, patch_start_idx=self.offset)
@@ -96,8 +110,11 @@ def fit_directions(head, training, rank):
     gradients = []
     for event in training:
         for index in (3, 4):
-            token = event.tokens[index - 3, -1, event.offset :].cuda().float()
-            perturbation = torch.zeros_like(token, requires_grad=True)
+            layout = event.tokens[index - 3, :, event.offset :, :]
+            levels, patches, width = layout.shape
+            perturbation = torch.zeros(
+                patches, levels * width, device="cuda", requires_grad=True
+            )
             output = event.decode(head, index, perturbation)
             (grad,) = torch.autograd.grad(
                 event.loss(output, index, "write"), perturbation
@@ -106,16 +123,22 @@ def fit_directions(head, training, rank):
             picked = torch.topk(norm, k=min(96, len(norm))).indices
             gradients.append(F.normalize(grad[picked], dim=1).detach())
     matrix = torch.cat(gradients)
+    signal = matrix.reshape(-1, levels, width).square().sum((0, 2))
+    print("training gradient energy by DPT level", signal.tolist(), flush=True)
+    if not torch.isfinite(signal).all() or signal.sum() == 0:
+        raise ValueError(
+            "Native depth does not respond to the selected token interfaces"
+        )
     _, _, directions = torch.pca_lowrank(matrix, q=rank + 4, center=False, niter=4)
     return directions[:, :rank].T.contiguous()
 
 
-def adapt(head, event, basis, step, count, vision):
+def commit(head, event, basis, step, count, vision):
     code = basis.new_zeros((event.num_cells, len(basis)), requires_grad=True)
     opt = torch.optim.Adam([code], lr=step)
     zeros = {}
     with torch.no_grad():
-        for index in (3, 4, 5, 6):
+        for index in (3, 4):
             zeros[index] = event.decode(head, index)
     initial = sum(float(event.loss(zeros[i], i, "check")) for i in (3, 4))
     for _ in range(count):
@@ -129,11 +152,25 @@ def adapt(head, event, basis, step, count, vision):
         loss.backward()
         opt.step()
     with torch.no_grad():
-        depths = {
-            i: event.decode(head, i, event.route(i, code, basis)) for i in (3, 4, 5, 6)
-        }
+        depths = {i: event.decode(head, i, event.route(i, code, basis)) for i in (3, 4)}
         final = sum(float(event.loss(depths[i], i, "check")) for i in (3, 4))
         accepted = final < initial
+        return code.detach(), accepted, initial, final, zeros, depths
+
+
+def adapt(head, event, basis, step, count, vision):
+    code, accepted, initial, final, zeros, depths = commit(
+        head, event, basis, step, count, vision
+    )
+    with torch.no_grad():
+        # The write and its admission are complete before any future frame is decoded.
+        for i in (5, 6):
+            zeros[i] = event.decode(head, i)
+            depths[i] = (
+                event.decode(head, i, event.route(i, code, basis))
+                if accepted
+                else zeros[i]
+            )
         diffs = {
             i: (
                 (

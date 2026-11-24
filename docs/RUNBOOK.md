@@ -2,12 +2,12 @@
 
 ## 取到仓库以后
 
-收到 `.bundle` 文件，在接手工程师自己的目录执行以下两条命令。用交付文件的实际路径代替示例文件名。普通 Git 即可克隆，第一次读报告只需要 Markdown 查看器。工作站的原仓库在交接时使用本地 `master`，没有配置远端。
+在线获取代码可从 GitHub 克隆。work-pc 上已有含大文件的完整工作目录，直接在其中执行后文的复算命令即可。离线交接包也可使用 `git clone -b master /path/to/revisit-geometry.bundle revisit-geometry`。早期离线包对应交接时的代码快照。
 
 ```sh
-git clone /path/to/revisit-geometry.bundle revisit-geometry
-cd revisit-geometry
-git log -2 --oneline
+git clone https://github.com/AlanZhu2006/lingbot-fusion.git
+cd lingbot-fusion
+git log -3 --oneline
 ```
 
 Mac 上的 `research idea/revisit-geometry` 是文件镜像。正式实验和大文件位于 `asus4090:/home/asus/Research/revisit-geometry`。在原维护者的 Mac 上，`work-pc` 和 `asus-work-pc` 当前解析到同一主机，前者对应 `alan`，已有仓库所在账户对应 `asus`。新工程师使用自己的授权身份与有权读取的副本。SSH 操作遵循 Mac 工作区上一级的 `ssh handbook.md` 和工作区 `AGENTS.md`。先用 `ssh -G <别名>` 读当前身份与默认 ControlPath，再用 `ssh -O check <别名>` 核对。工作站别名没有配置 ControlPath 时，按正常工作站登录流程进入，并以 `id -un` 和 `hostname` 核实。以下运行命令均从工作站的项目根目录执行。

@@ -16,13 +16,16 @@ At a verified return, `revisit.py` compares four interventions on a common place
 
 ## Reproduce
 
+For the existing sealed results, use the [handoff runbook](../docs/RUNBOOK.md) to verify or rescore them. The following commands create a **new** replay under the project. Keep the value of `base` to resume the same run.
+
 Run from the project root on work-pc. `history_write/run_cpu.sh` supplies the existing CPU-only LingBot runtime. The graph runner also uses the existing NumPy 1.x runtime for the installed GTSAM extension. A complete map-generation window is checkpointed atomically. Rerun the exact command to resume an interrupted route. Completed outputs are protected and partial attempt files remain available. Ground-truth scoring is a separate entry point.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg
 py=/home/asus/miniconda3/envs/lingbot-map/bin/python
-base=runs/token-surface
-out=reports/token-surface
+base=$(mktemp -d "$PWD/runs/token-surface-replay.XXXXXX")
+out="$base/results"
+printf 'Replay directory: %s\n' "$base"
 "$py" token_surface/check_geometry.py
 bash history_write/run_cpu.sh token_surface/replay.py "$base/coverage-check" --limit 8
 "$py" token_surface/score.py "$base/coverage-check" "$base/coverage-check-score"

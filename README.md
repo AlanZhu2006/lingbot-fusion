@@ -1,4 +1,14 @@
-# 可写视觉几何地图 · 工程交接
+# LingBot-Fusion → Route 1 · `Metric-ABot`（原生多模态米制 3D 基础模型 SLAM）
+
+> **最新研究主线（2026-11-27 · 零 `if-else` 门控 · 零经典视觉外挂补丁）**：在完成历史 `token_surface` 全量复现以及真实 Oxford Spires `OQ01` 上的 **Track A（物理抽稀 FAST-LIO2）**、**Gate 1A（DINOv2 重访）** 与 **Gate 1B-0（被动视觉 SDF-TTT 证伪：`32.382` vs 打乱 `32.383 cm`）** 后，研究主线已收敛为 **Route 1 (`Metric-ABot`)**——以**同一个 36 层 3D 基础 Transformer（`ABot-Recon` 基座）**原生吸收「RGB + 稀疏 LiDAR (`64/32/16/8/4/0` 线) + 标定相机射线 + 原始 400 Hz 因果 IMU」，直接输出真米制稠密几何与连续流式位姿。
+>
+> - **全景复盘与 ELI5 深度指南**：[**`docs/ROUTE1_METRIC_ABOT.md`**](docs/ROUTE1_METRIC_ABOT.md)
+> - **新增独立代码目录**（零修改历史封存 40 项 `reports/token-surface/manifest.json` 产物）：[`token_field/`](token_field/)（含 `lio/`、`m0/`、`m1/` 等 58 个纯源码文件）
+> - **当前里程碑**：**Gate M0**（Torch `Job 24783032`，冻结 `ABot-Recon` + `Pi3X` 真实 OQ01 起跑线）已完赛；**Gate M1**（`Metric-ABot` 三臂 MVV，8/8 CPU 验收通过）正在 NYU Torch H200 运行（`Job 24794619`，`Arm 1` 与 `Arm 2` 已达 `400/400` 步，`Arm 2` 在同批 `metric/pts` 上领先 `Arm 1` `-34.6%`，`Arm 3` 训练中）。
+
+---
+
+## 历史基线归档 · 可写视觉几何地图 · 工程交接
 
 机器人重返旧地点时，能否用当次 RGB 和 LiDAR 修正记忆，让**后续定位**更准？当前实现复用 FAST-LIO2 的高频运动估计，在慢后端把新观测配准到历史 LingBot token 解码出的米制表面。正式实验基线为 Git 提交 `b79386c`，数据为 Oxford Spires Observatory Quarter 01。
 
